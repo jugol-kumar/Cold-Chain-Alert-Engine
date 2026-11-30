@@ -2,65 +2,66 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreTenantRequest;
-use App\Http\Requests\UpdateTenantRequest;
+use App\Http\Requests\TenantRequest;
+use App\Http\Resources\TenantResource;
 use App\Models\Tenant;
+use App\Service\TenantService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class TenantController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function __construct(protected TenantService $tenantService)
     {
-        //
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function index(Request $request): AnonymousResourceCollection
     {
-        //
+        $perPage = $request->input('per_page', 20);
+        $tenants = $this->tenantService->getTenants($request->user()->tenant_id, $perPage);
+
+        return TenantResource::collection($tenants)->additional([
+            'success' => true,
+            'message' => 'Tenants retrieved successfully.',
+        ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreTenantRequest $request)
+    public function store(TenantRequest $request): JsonResponse
     {
-        //
+        $tenant = $this->tenantService->create($request->validated());
+
+        return TenantResource::make($tenant)
+            ->additional([
+                'success' => true,
+                'message' => 'Tenant created successfully.',
+            ])
+            ->response()
+            ->setStatusCode(201);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Tenant $tenant)
+    public function show(Tenant $tenant): TenantResource
     {
-        //
+        return TenantResource::make($tenant->load('owner'))->additional([
+            'success' => true,
+            'message' => 'Tenant retrieved successfully.',
+        ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Tenant $tenant)
+    public function update(TenantRequest $request, Tenant $tenant): TenantResource
     {
-        //
+        $tenant = $this->tenantService->update($tenant, $request->validated());
+
+        return TenantResource::make($tenant)->additional([
+            'success' => true,
+            'message' => 'Tenant updated successfully.',
+        ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateTenantRequest $request, Tenant $tenant)
+    public function destroy(Tenant $tenant): Response
     {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Tenant $tenant)
-    {
-        //
+        $this->tenantService->delete($tenant);
+        return response()->noContent();
     }
 }

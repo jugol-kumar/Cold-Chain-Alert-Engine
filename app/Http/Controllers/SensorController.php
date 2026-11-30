@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreSensorRequest;
-use App\Http\Requests\UpdateSensorRequest;
 use App\Models\Sensor;
 
 class SensorController extends Controller
