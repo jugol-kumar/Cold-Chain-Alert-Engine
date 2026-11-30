@@ -16,12 +16,12 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-        return UserResource::collection($this->userService->getUsers($request->input('per_page')));
+        return UserResource::collection($this->userService->getUsers($request->input('per_page', 20)));
     }
 
     public function store(UserRequest $request)
     {
-        return UserResource::make($this->userService->createOrUpdate($request->validated()));
+        return UserResource::make($this->userService->createOrUpdate(['tenant_id' => $request->user()->tenant_id, ...$request->validated()]));
     }
 
     public function show(User $user)
@@ -31,6 +31,7 @@ class UserController extends Controller
 
     public function update(UserRequest $request, User $user)
     {
+        return $user;
         return UserResource::make($this->userService->createOrUpdate($request->validated(), $user));
     }
 

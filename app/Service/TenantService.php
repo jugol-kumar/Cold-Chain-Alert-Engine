@@ -10,10 +10,9 @@ use Illuminate\Support\Str;
 
 class TenantService
 {
-    public function getTenants(int $tenantId, int $perPage): CursorPaginator
+    public function getTenants( int $perPage): CursorPaginator
     {
         return Tenant::query()
-            ->whereKey($tenantId)
             ->with('owner')
             ->orderByDesc('id')
             ->cursorPaginate($perPage)

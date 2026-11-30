@@ -20,7 +20,7 @@ class TenantController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $perPage = $request->input('per_page', 20);
-        $tenants = $this->tenantService->getTenants($request->user()->tenant_id, $perPage);
+        $tenants = $this->tenantService->getTenants($perPage);
 
         return TenantResource::collection($tenants)->additional([
             'success' => true,
