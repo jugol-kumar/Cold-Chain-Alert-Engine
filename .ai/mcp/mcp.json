@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "laravel-boost": {
+      "command": "/Users/jugol/Library/Application Support/Herd/bin/php84",
+      "args": [
+        "/Users/jugol/Projects/Cold-Chain-Alert-Engine/artisan",
+        "boost:mcp"
+      ]
+    }
+  }
+}

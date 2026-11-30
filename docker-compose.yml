@@ -1,74 +1,39 @@
-x-app: &app
-  build:
-    context: .
-    dockerfile: Dockerfile
-    args:
-      UID: ${HOST_UID:-1000}
-      GID: ${HOST_GID:-1000}
-  image: coldchain-app
-  restart: unless-stopped
-  volumes:
-    - ./:/var/www/html
-  depends_on:
-    db:
-      condition: service_healthy
-    redis:
-      condition: service_healthy
-
 services:
-  app:
-    <<: *app
-    container_name: coldchain-app
+    app:
+        build: .
+        volumes:
+            - .:/var/www/html
+        depends_on:
+            - database
+            - redis
 
-  queue:
-    <<: *app
-    container_name: coldchain-queue
-    command: php artisan queue:work --tries=3 --timeout=90
+    server:
+        image: nginx:alpine
+        ports:
+            - "8080:80"
+        volumes:
+            - .:/var/www/html
+            - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+        depends_on:
+            - app
 
-  nginx:
-    image: nginx:alpine
-    container_name: coldchain-nginx
-    restart: unless-stopped
-    ports:
-      - "${APP_PORT:-8080}:80"
-    volumes:
-      - ./:/var/www/html:ro
-      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-    depends_on:
-      - app
+    database:
+        image: postgres:17-alpine
+        environment:
+            POSTGRES_DB: ${DB_DATABASE}
+            POSTGRES_USER: ${DB_USERNAME}
+            POSTGRES_PASSWORD: ${DB_PASSWORD}
+        ports:
+            - "5433:5432"
+        volumes:
+            - pgdata:/var/lib/postgresql/data
 
-  db:
-    image: postgres:17-alpine
-    container_name: coldchain-db
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: ${DB_DATABASE}
-      POSTGRES_USER: ${DB_USERNAME}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-    ports:
-      - "${FORWARD_DB_PORT:-5433}:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  redis:
-    image: redis:7-alpine
-    container_name: coldchain-redis
-    restart: unless-stopped
-    ports:
-      - "${FORWARD_REDIS_PORT:-6380}:6379"
-    volumes:
-      - redisdata:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+    redis:
+        image: redis:7-alpine
+        command: redis-server --appendonly yes
+        volumes:
+            - redisdata:/data
 
 volumes:
-  pgdata:
-  redisdata:
+    pgdata:
+    redisdata:
