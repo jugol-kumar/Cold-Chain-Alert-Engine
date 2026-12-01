@@ -9,7 +9,7 @@ abstract class Controller
         return response()->json([
             'message' => $message,
             'code' => $code,
-            'data'  => !empty($data) ? $data : null,
+            ...(!empty($data) ? ['data' => $data] : []),
         ]);
     }
 
@@ -17,7 +17,7 @@ abstract class Controller
         return response()->json([
             'message' => $message,
             'code' => $code,
-            'data'  => !empty($data) ? $data : null,
+            ...(!empty($data) ? ['data' => $data] : []),
         ]);
     }
 }

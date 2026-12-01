@@ -6,12 +6,14 @@ use App\Http\Controllers\SensorController;
 use App\Http\Controllers\SensorReadingController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\WebhookEndpointController;
 use App\Http\Middleware\AuthenticateSensorKey;
 use App\Http\Middleware\ResolvedTenantMiddleware;
 use App\Models\AlertRule;
 use App\Models\Sensor;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Models\WebhookEndpoint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -52,6 +54,13 @@ Route::prefix('v1')->group(function () {
             Route::get('/alert-rules/{alertRule}', [AlertRuleController::class, 'show'])->can('view', 'alertRule');
             Route::patch('/alert-rules/{alertRule}', [AlertRuleController::class, 'update'])->can('update', 'alertRule');
             Route::delete('/alert-rules/{alertRule}', [AlertRuleController::class, 'destroy'])->can('delete', 'alertRule');
+
+            Route::get('/webhook-endpoints', [WebhookEndpointController::class, 'index'])->can('viewAny', WebhookEndpoint::class);
+            Route::post('/webhook-endpoints', [WebhookEndpointController::class, 'store'])->can('create', WebhookEndpoint::class);
+            Route::get('/webhook-endpoints/{webhookEndpoint}', [WebhookEndpointController::class, 'show'])->can('view', 'webhookEndpoint');
+            Route::patch('/webhook-endpoints/{webhookEndpoint}', [WebhookEndpointController::class, 'update'])->can('update', 'webhookEndpoint');
+            Route::delete('/webhook-endpoints/{webhookEndpoint}', [WebhookEndpointController::class, 'destroy'])->can('delete', 'webhookEndpoint');
+
         });
     });
 });

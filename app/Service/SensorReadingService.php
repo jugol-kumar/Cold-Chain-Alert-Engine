@@ -3,19 +3,27 @@
 namespace App\Service;
 
 use App\Models\Sensor;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 class SensorReadingService
 {
+    public function __construct(private AlertService $alertService)
+    {
+    }
+
     public function process(string $externalId, float $value, string $recordedAt): void
     {
         DB::transaction(function () use ($externalId, $value, $recordedAt) {
-            $sensor = Sensor::where('external_id', $externalId)->first();
+             $sensor = Sensor::where('external_id', $externalId)
+                ->lockForUpdate()
+                ->first();
 
             if ($sensor === null) {
                 return;
             }
-            $inserted = \App\Models\SensorReading::query()->insertOrIgnore([
+
+            $inserted = DB::table('sensor_readings')->insertOrIgnore([
                 'tenant_id' => $sensor->tenant_id,
                 'sensor_id' => $sensor->id,
                 'value' => $value,
@@ -32,6 +40,8 @@ class SensorReadingService
                         ->orWhere('last_reading_at', '<', $recordedAt);
                 })
                 ->update(['last_value' => $value, 'last_reading_at' => $recordedAt]);
+
+            $this->alertService->executeAlert($sensor, CarbonImmutable::parse($recordedAt, 'UTC'));
         });
     }
 }
