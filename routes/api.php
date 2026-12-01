@@ -2,17 +2,21 @@
 
 use App\Http\Controllers\AlertRuleController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SensorController;
 use App\Http\Controllers\SensorReadingController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\WebhookDeliveryController;
 use App\Http\Controllers\WebhookEndpointController;
 use App\Http\Middleware\AuthenticateSensorKey;
 use App\Http\Middleware\ResolvedTenantMiddleware;
+use App\Models\Alert;
 use App\Models\AlertRule;
 use App\Models\Sensor;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Models\WebhookDelivery;
 use App\Models\WebhookEndpoint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -61,6 +65,12 @@ Route::prefix('v1')->group(function () {
             Route::patch('/webhook-endpoints/{webhookEndpoint}', [WebhookEndpointController::class, 'update'])->can('update', 'webhookEndpoint');
             Route::delete('/webhook-endpoints/{webhookEndpoint}', [WebhookEndpointController::class, 'destroy'])->can('delete', 'webhookEndpoint');
 
+            Route::post('/webhook-deliveries/{webhookDelivery}/resend', [WebhookDeliveryController::class, 'resend'])->can('resend', 'webhookDelivery');
+
+            Route::get('/alerts', [ReportController::class, 'alerts'])->can('viewAny', Alert::class);
+            Route::get('/sensor-status', [ReportController::class, 'sensorStatus'])->can('viewAny', Sensor::class);
+            Route::get('/sensors/{sensor}/readings', [ReportController::class, 'readings'])->can('view', 'sensor');
+            Route::get('/webhook-delivery-logs', [ReportController::class, 'deliveryLogs'])->can('viewAny', WebhookDelivery::class);
         });
     });
 });

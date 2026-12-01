@@ -15,7 +15,7 @@ class SensorReadingService
     public function process(string $externalId, float $value, string $recordedAt): void
     {
         DB::transaction(function () use ($externalId, $value, $recordedAt) {
-             $sensor = Sensor::where('external_id', $externalId)
+            $sensor = Sensor::where('external_id', $externalId)
                 ->lockForUpdate()
                 ->first();
 
@@ -41,7 +41,13 @@ class SensorReadingService
                 })
                 ->update(['last_value' => $value, 'last_reading_at' => $recordedAt]);
 
-            $this->alertService->executeAlert($sensor, CarbonImmutable::parse($recordedAt, 'UTC'));
+            $readingAt = CarbonImmutable::parse($recordedAt, 'UTC');
+
+            if ($readingAt->greaterThanOrEqualTo(now()->subMinutes((int) $sensor->offline_after_minutes))) {
+                Sensor::whereKey($sensor->id)->update(['is_offline' => false]);
+            }
+
+            $this->alertService->executeAlert($sensor, $readingAt);
         });
     }
 }

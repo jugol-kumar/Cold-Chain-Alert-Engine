@@ -8,3 +8,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('webhooks:retry')->everyMinute()->withoutOverlapping();
+Schedule::command('sensors:check-offline')->everyMinute()->withoutOverlapping();
