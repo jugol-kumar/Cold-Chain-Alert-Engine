@@ -40,7 +40,7 @@ class AlertRuleController extends Controller
 
     public function update(AlertRuleRequest $request, AlertRule $alertRule): AlertRuleResource
     {
-        $alertRule = $this->alertRuleService->update($request->validated(), $alertRule);
+        $alertRule = $this->alertRuleService->updateOrCreate($request->validated(), $alertRule);
 
         return AlertRuleResource::make($alertRule)
             ->additional(['success' => true, 'message' => 'Alert rule updated successfully.']);

@@ -14,7 +14,7 @@ class AlertRuleRequest extends FormRequest
 
     public function rules(): array
     {
-        $presence = $this->isMethod('post') ? ['required'] : ['sometimes', 'required'];
+        $presence = $this->isMethod('post') ? ['required'] : ['sometimes'];
         return [
             'sensor_id' => [ ...$presence, 'integer', Rule::exists('sensors', 'id')->where('tenant_id', $this->user()->tenant_id)],
             'operator' => [...$presence, 'in:>,<'],

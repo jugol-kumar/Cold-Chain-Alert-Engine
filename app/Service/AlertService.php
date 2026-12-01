@@ -102,13 +102,13 @@ class AlertService
         $this->publish('alert.triggered', $rule, $trigger->value);
     }
 
-    private function resolve(AlertRule $rule, Alert $alert, SensorReading $good): void
+    private function resolve(AlertRule $rule, Alert $alert, SensorReading $sensorReading): void
     {
-        $alert->forceFill(['state' => 'resolved', 'ended_at' => $good->recorded_at])->save();
+        $alert->forceFill(['state' => 'resolved', 'ended_at' => $sensorReading->recorded_at])->save();
 
         $rule->forceFill(['state' => 'resolved'])->save();
 
-        $this->publish('alert.resolved', $rule, $good->value);
+        $this->publish('alert.resolved', $rule, $sensorReading->value);
     }
 
     private function publish(string $type, AlertRule $rule, float $value): void
