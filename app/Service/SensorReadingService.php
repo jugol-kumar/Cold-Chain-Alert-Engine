@@ -19,20 +19,26 @@ class SensorReadingService
                 ->lockForUpdate()
                 ->first();
 
+            \Log::info("sensor data", $sensor->toArray());
+
             if ($sensor === null) {
                 return;
             }
 
-            $inserted = DB::table('sensor_readings')->insertOrIgnore([
+            $sensorReadings = DB::table('sensor_readings')->insertOrIgnore([
                 'tenant_id' => $sensor->tenant_id,
                 'sensor_id' => $sensor->id,
                 'value' => $value,
                 'recorded_at' => $recordedAt,
             ]);
 
-            if ($inserted === 0) {
+            \Log::info("sensor reading data before return", $sensorReadings->toArray());
+
+            if ($sensorReadings === 0) {
                 return;
             }
+
+            \Log::info("sensor reading data", $sensorReadings->toArray());
 
             Sensor::whereKey($sensor->id)
                 ->where(function ($query) use ($recordedAt) {
@@ -43,7 +49,7 @@ class SensorReadingService
 
             $readingAt = CarbonImmutable::parse($recordedAt, 'UTC');
 
-            if ($readingAt->greaterThanOrEqualTo(now()->subMinutes((int) $sensor->offline_after_minutes))) {
+            if ($readingAt->greaterThanOrEqualTo(now()->subMinutes((int)$sensor->offline_after_minutes))) {
                 Sensor::whereKey($sensor->id)->update(['is_offline' => false]);
             }
 

@@ -30,6 +30,13 @@ class ProcessSensorReading implements ShouldQueue
 
     public function handle(SensorReadingService $readingService): void
     {
+        \Log::info("redig data", [
+            'tenantId' => $this->tenantId,
+            'externalId' => $this->externalId,
+            'value' => $this->value,
+            'recordedAt' => $this->recordedAt,
+        ]);
+
         $readingService->process($this->externalId, $this->value, $this->recordedAt);
     }
 }
