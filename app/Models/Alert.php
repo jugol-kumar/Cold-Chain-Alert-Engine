@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Alert extends Model
 {
+    use BelongsToTenant;
     protected $fillable = [
         'state',
         'breach_started_at',
@@ -25,11 +25,6 @@ class Alert extends Model
             'ended_at' => 'immutable_datetime',
             'trigger_value' => 'float',
         ];
-    }
-
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
     }
 
     public function sensor(): BelongsTo
