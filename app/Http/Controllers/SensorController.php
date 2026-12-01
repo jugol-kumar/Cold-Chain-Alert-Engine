@@ -2,63 +2,54 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SensorRequest;
+use App\Http\Resources\SensorResource;
 use App\Models\Sensor;
+use App\Service\SensorService;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class SensorController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function __construct(protected SensorService $sensorService)
     {
-        //
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function index(Request $request): AnonymousResourceCollection
     {
-        //
+        $perPage =  $request->integer('per_page', 20);
+        return SensorResource::collection($this->sensorService->getSensors($perPage))
+            ->additional([
+                'success' => true,
+                'message' => 'Sensors retrieved successfully.'
+            ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreSensorRequest $request)
+    public function store(SensorRequest $request): SensorResource
     {
-        //
+        $sensor = $this->sensorService->updateOrCreate($request->validated());
+
+        return SensorResource::make($sensor)
+            ->additional(['success' => true, 'message' => 'Sensor created successfully.']);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Sensor $sensor)
+    public function show(Sensor $sensor): SensorResource
     {
-        //
+        return SensorResource::make($sensor)
+            ->additional(['success' => true, 'message' => 'Sensor retrieved successfully.']);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Sensor $sensor)
+    public function update(SensorRequest $request, Sensor $sensor): SensorResource
     {
-        //
+        $sensor = $this->sensorService->updateOrCreate($request->validated(), $sensor);
+        return SensorResource::make($sensor)
+            ->additional(['success' => true, 'message' => 'Sensor updated successfully.']);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateSensorRequest $request, Sensor $sensor)
+    public function destroy(Sensor $sensor): Response
     {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Sensor $sensor)
-    {
-        //
+        $this->sensorService->delete($sensor);
+        return response()->noContent();
     }
 }

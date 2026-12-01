@@ -2,65 +2,53 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreAlertRuleRequest;
-use App\Http\Requests\UpdateAlertRuleRequest;
+use App\Http\Requests\AlertRuleRequest;
+use App\Http\Resources\AlertRuleResource;
 use App\Models\AlertRule;
+use App\Service\AlertRuleService;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class AlertRuleController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function __construct(protected AlertRuleService $alertRuleService)
     {
-        //
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function index(Request $request): AnonymousResourceCollection
     {
-        //
+        $perPage = $request->integer('per_page', 20);
+
+        return AlertRuleResource::collection($this->alertRuleService->getRules($perPage))
+            ->additional(['success' => true, 'message' => 'Alert rules retrieved successfully.']);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreAlertRuleRequest $request)
+    public function store(AlertRuleRequest $request): AlertRuleResource
     {
-        //
+        $alertRule = $this->alertRuleService->updateOrCreate($request->validated());
+
+        return AlertRuleResource::make($alertRule)
+            ->additional(['success' => true, 'message' => 'Alert rule created successfully.']);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(AlertRule $alertRule)
+    public function show(AlertRule $alertRule): AlertRuleResource
     {
-        //
+        return AlertRuleResource::make($alertRule)
+            ->additional(['success' => true, 'message' => 'Alert rule retrieved successfully.']);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(AlertRule $alertRule)
+    public function update(AlertRuleRequest $request, AlertRule $alertRule): AlertRuleResource
     {
-        //
+        $alertRule = $this->alertRuleService->update($request->validated(), $alertRule);
+
+        return AlertRuleResource::make($alertRule)
+            ->additional(['success' => true, 'message' => 'Alert rule updated successfully.']);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateAlertRuleRequest $request, AlertRule $alertRule)
+    public function destroy(AlertRule $alertRule): Response
     {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(AlertRule $alertRule)
-    {
-        //
+        $this->alertRuleService->delete($alertRule);
+        return response()->noContent();
     }
 }

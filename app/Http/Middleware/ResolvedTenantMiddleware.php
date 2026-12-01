@@ -15,12 +15,11 @@ class ResolvedTenantMiddleware
 
     public function handle(Request $request, Closure $next): Response
     {
-        \Log::info("yes it's call on middleware");
         $header = $request->header('X-Tenant-ID');
 
-        abort_if($header === null, 400);
+        abort_if($header === null, 404, message: "Tenant information not found!");
         abort_unless($header === (string) $request->user()?->tenant_id, 404);
-
+        \Log::info($header);
         $this->tenantContext->set($request->user()->tenant_id);
 
         try {

@@ -8,59 +8,39 @@ use Illuminate\Auth\Access\Response;
 
 class AlertRulePolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
-        return false;
+        return $user->role === 'owner';
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, AlertRule $alertRule): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return false;
+        return $user->role === 'owner';
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, AlertRule $alertRule): bool
+    public function view(User $user, AlertRule $alertRule): Response
     {
-        return false;
+        return $this->ownerOnly($user, $alertRule);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, AlertRule $alertRule): bool
+    public function update(User $user, AlertRule $alertRule): Response
     {
-        return false;
+        return $this->ownerOnly($user, $alertRule);
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, AlertRule $alertRule): bool
+    public function delete(User $user, AlertRule $alertRule): Response
     {
-        return false;
+        return $this->ownerOnly($user, $alertRule);
     }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, AlertRule $alertRule): bool
+    private function ownerOnly(User $user, AlertRule $alertRule): Response
     {
-        return false;
+        if ($user->tenant_id !== $alertRule->tenant_id) {
+            return Response::denyAsNotFound();
+        }
+
+        return $user->role === 'owner'
+            ? Response::allow()
+            : Response::deny();
     }
 }

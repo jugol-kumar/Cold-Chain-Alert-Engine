@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Sensor extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
         'external_id',
         'name',
@@ -16,11 +19,6 @@ class Sensor extends Model
         'unit',
         'offline_after_minutes',
     ];
-
-    public function tenant(): BelongsTo
-    {
-        return $this->belongsTo(Tenant::class);
-    }
 
     public function readings(): HasMany
     {

@@ -1,24 +1,31 @@
 <?php
 
+use App\Http\Controllers\AlertRuleController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\SensorController;
+use App\Http\Controllers\SensorReadingController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\AuthenticateSensorKey;
 use App\Http\Middleware\ResolvedTenantMiddleware;
+use App\Models\AlertRule;
+use App\Models\Sensor;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
-
 Route::prefix('v1')->group(function () {
 
-    Route::post('/tenants', [TenantController::class, 'store'])->middleware('throttle:5,1');
-    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::middleware('throttle:5,1')->group(function () {
+        Route::post('/tenants', [TenantController::class, 'store']);
+        Route::post('login', [AuthController::class, 'login']);
+    });
+
+    Route::post('/readings', [SensorReadingController::class, 'store'])->middleware(['throttle:readings', AuthenticateSensorKey::class]);
 
     Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+
         Route::get('/user', fn(Request $request) => $request->user());
         Route::post('logout', [AuthController::class, 'logout']);
 
@@ -33,6 +40,18 @@ Route::prefix('v1')->group(function () {
             Route::get('/users/{user}', [UserController::class, 'show'])->can('view', 'user');
             Route::patch('/users/{user}', [UserController::class, 'update'])->can('update', 'user');
             Route::delete('/users/{user}', [UserController::class, 'destroy'])->can('delete', 'user');
+
+            Route::get('/sensors', [SensorController::class, 'index'])->can('viewAny', Sensor::class);
+            Route::post('/sensors', [SensorController::class, 'store'])->can('create', Sensor::class);
+            Route::get('/sensors/{sensor}', [SensorController::class, 'show'])->can('view', 'sensor');
+            Route::patch('/sensors/{sensor}', [SensorController::class, 'update'])->can('update', 'sensor');
+            Route::delete('/sensors/{sensor}', [SensorController::class, 'destroy'])->can('delete', 'sensor');
+
+            Route::get('/alert-rules', [AlertRuleController::class, 'index'])->can('viewAny', AlertRule::class);
+            Route::post('/alert-rules', [AlertRuleController::class, 'store'])->can('create', AlertRule::class);
+            Route::get('/alert-rules/{alertRule}', [AlertRuleController::class, 'show'])->can('view', 'alertRule');
+            Route::patch('/alert-rules/{alertRule}', [AlertRuleController::class, 'update'])->can('update', 'alertRule');
+            Route::delete('/alert-rules/{alertRule}', [AlertRuleController::class, 'destroy'])->can('delete', 'alertRule');
         });
     });
 });

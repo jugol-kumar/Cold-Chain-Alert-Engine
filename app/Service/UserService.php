@@ -8,9 +8,12 @@ use Illuminate\Pagination\CursorPaginator;
 
 class UserService
 {
-    public function getUsers(int $perPage = 20): CursorPaginator
+    public function getUsers(Tenant $tenant, int $perPage = 20): CursorPaginator
     {
-        return User::with('tenant')->cursorPaginate($perPage);
+        return $tenant->users()
+            ->orderByDesc('id')
+            ->cursorPaginate($perPage)
+            ->withQueryString();
     }
 
     public function createOrUpdate(array $data, User $user = null): User

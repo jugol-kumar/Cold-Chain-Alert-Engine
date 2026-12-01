@@ -2,65 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Contexts\TenantContext;
 use App\Http\Requests\StoreSensorReadingRequest;
-use App\Http\Requests\UpdateSensorReadingRequest;
-use App\Models\SensorReading;
+use App\Jobs\ProcessSensorReading;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Carbon;
 
 class SensorReadingController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function store(StoreSensorReadingRequest $request, TenantContext $context): JsonResponse
     {
-        //
-    }
+        $data = $request->validated();
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+        ProcessSensorReading::dispatch(
+            $context->id(),
+            $data['sensor_id'],
+            (float) $data['value'],
+            Carbon::parse($data['timestamp'])->utc()->format('Y-m-d H:i:s'),
+        )->onQueue('readings');
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreSensorReadingRequest $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(SensorReading $sensorReading)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(SensorReading $sensorReading)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateSensorReadingRequest $request, SensorReading $sensorReading)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(SensorReading $sensorReading)
-    {
-        //
+        return $this->successResponse(message:'Reading accepted.', code: 202);
     }
 }

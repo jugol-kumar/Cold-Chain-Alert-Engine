@@ -2,28 +2,24 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Contexts\TenantContext;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreSensorReadingRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
+        $latestAllowed = now()->addMinutes(config('coldchain.readings.max_future_minutes', 5))->toIso8601String();
         return [
-            //
+            'sensor_id' => ['required', 'string', 'max:100', Rule::exists('sensors', 'external_id')->where('tenant_id', app(TenantContext::class)->id())],
+            'value' => ['required', 'numeric'],
+            'timestamp' => ['bail', 'required', 'string', 'date', 'before_or_equal:' . $latestAllowed],
         ];
     }
 }

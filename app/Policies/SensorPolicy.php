@@ -8,59 +8,39 @@ use Illuminate\Auth\Access\Response;
 
 class SensorPolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
     public function viewAny(User $user): bool
     {
-        return false;
+        return true;
     }
 
-    /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, Sensor $sensor): bool
+    public function view(User $user, Sensor $sensor): Response
     {
-        return false;
+        return $this->ownerOnly($user, $sensor);
     }
 
-    /**
-     * Determine whether the user can create models.
-     */
     public function create(User $user): bool
     {
-        return false;
+        return $user->role === 'owner';
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, Sensor $sensor): bool
+    public function update(User $user, Sensor $sensor): Response
     {
-        return false;
+        return $this->ownerOnly($user, $sensor);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, Sensor $sensor): bool
+    public function delete(User $user, Sensor $sensor): Response
     {
-        return false;
+        return $this->ownerOnly($user, $sensor);
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, Sensor $sensor): bool
+    private function ownerOnly(User $user, Sensor $sensor): Response
     {
-        return false;
-    }
+        if ($user->tenant_id !== $sensor->tenant_id) {
+            return Response::denyAsNotFound();
+        }
 
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, Sensor $sensor): bool
-    {
-        return false;
+        return $user->role === 'owner'
+            ? Response::allow()
+            : Response::deny();
     }
 }
