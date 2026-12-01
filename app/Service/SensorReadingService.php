@@ -19,8 +19,6 @@ class SensorReadingService
                 ->lockForUpdate()
                 ->first();
 
-            \Log::info("sensor data", $sensor->toArray());
-
             if ($sensor === null) {
                 return;
             }
@@ -32,13 +30,9 @@ class SensorReadingService
                 'recorded_at' => $recordedAt,
             ]);
 
-            \Log::info("sensor reading data before return", $sensorReadings->toArray());
-
             if ($sensorReadings === 0) {
                 return;
             }
-
-            \Log::info("sensor reading data", $sensorReadings->toArray());
 
             Sensor::whereKey($sensor->id)
                 ->where(function ($query) use ($recordedAt) {

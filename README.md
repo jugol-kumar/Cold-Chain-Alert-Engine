@@ -1,7 +1,10 @@
 # Cold-Chain Alert Engine
 
-**GitHub Repository:** `<repository-url>` <br/>
+**GitHub Repository:** `https://github.com/jugol-kumar/Cold-Chain-Alert-Engine.git` <br/>
 **API Documentation:** `https://documenter.getpostman.com/view/14698548/2sBYPwYCgS`
+<br/>
+**Webhook Texting Tool:** `https://webhook.site/73928bb8-276d-4515-be52-cc89a72897f4`
+
 
 এটা একটা **API-first backend**। বিভিন্ন কোম্পানি (Tenant) তাদের ফ্রিজ বা cold-storage-এর sensor বসায়। Sensor তাপমাত্রার reading পাঠায়। সিস্টেম reading যাচাই করে কোম্পানির বানানো rule মেলায়, আর rule ভাঙলে কোম্পানির নিজের URL-এ **HMAC-signed webhook** পাঠায়। এক কোম্পানির data অন্য কোম্পানি কোনোভাবেই দেখতে পায় না।
 
@@ -19,9 +22,9 @@
 
 ১. Repository clone করে `.env` বানান আর container চালু করুন:
 ```bash
-git clone <repository-url> cold-chain-alert-engine
+git clone https://github.com/jugol-kumar/Cold-Chain-Alert-Engine.git
 cd cold-chain-alert-engine
-
+composer install
 cp .env.example .env
 docker compose up -d --build
 ```
